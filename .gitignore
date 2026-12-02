@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Raw office spreadsheets & temp lock files
+*.xlsx
+~$*.xlsx
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

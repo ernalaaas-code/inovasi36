@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventarisasi Inovasi BPS se-Banten</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+  <script src="{{ url_for('static', filename='js/tailwindcss-browser.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="bg-[#F4F7FB] text-[#0F172A] antialiased text-sm">
+
+  <!-- Signature BPS Tri-Color Top Stripe -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 flex">
+    <div class="flex-1 bg-[#00529B]"></div>
+    <div class="flex-1 bg-[#68B92E]"></div>
+    <div class="flex-1 bg-[#F7941D]"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <!-- SVG Tooltip -->
+  <div id="chart-tooltip" class="fixed z-[65] hidden pointer-events-none rounded-lg bg-[#0F172A] text-white text-xs px-3 py-2 shadow-lg border border-slate-700 max-w-xs"></div>
+
+  <!-- ======================== LOGIN VIEW ======================== -->
+  <div id="login-view" hidden class="hidden min-h-screen pt-1 bg-[#F4F7FB] flex flex-col lg:flex-row">
+    <!-- Left Hero Panel -->
+    <div class="relative lg:w-1/2 xl:w-[54%] bg-gradient-to-br from-[#003B73] via-[#00529B] to-[#0066B3] text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="bps-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="800" height="800" fill="url(#bps-grid)" />
+        <circle cx="640" cy="140" r="180" fill="none" stroke="#68B92E" stroke-width="2" />
+        <circle cx="640" cy="140" r="120" fill="none" stroke="#F7941D" stroke-width="2" />
+        <path d="M80 620 L220 510 L350 560 L500 410 L690 340" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+        <circle cx="220" cy="510" r="6" fill="#68B92E" />
+        <circle cx="350" cy="560" r="6" fill="#F7941D" />
+        <circle cx="500" cy="410" r="6" fill="#FFFFFF" />
+      </svg>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="4" y="18" width="7" height="14" rx="2" fill="#FFFFFF" />
+              <rect x="14.5" y="10" width="7" height="22" rx="2" fill="#68B92E" />
+              <rect x="25" y="4" width="7" height="28" rx="2" fill="#F7941D" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-200">Badan Pusat Statistik</p>
+            <h2 class="text-lg font-bold tracking-tight text-white">Provinsi Banten</h2>
+          </div>
+        </div>
+
+        <div class="mt-10 lg:mt-14 max-w-xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-sky-100">
+            <span class="w-2 h-2 rounded-full bg-[#68B92E]"></span>
+            BPS Provinsi Banten · Portal Inovasi
+          </span>
+          <h1 class="mt-4 text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-white">
+            Sistem Inventarisasi Inovasi BPS se-Banten
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-sky-100 leading-relaxed">
+            Portal terpusat untuk memantau, mendokumentasikan, dan mengevaluasi inovasi aplikasi maupun non-aplikasi dari seluruh satuan kerja kabupaten/kota se-Provinsi Banten.
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Summary Metrics on Login Hero -->
+      <div class="relative z-10 mt-8 pt-6 border-t border-white/20 grid grid-cols-3 gap-3 sm:gap-5">
+        <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3 sm:p-4">
+          <p class="text-xs text-sky-200">Total Inovasi</p>
+          <p id="login-stat-total" class="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-white">-</p>
+        </div>
+        <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3 sm:p-4">
+          <p class="text-xs text-sky-200">Satker Aktif</p>
+          <p id="login-stat-satker" class="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-white">- / 9</p>
+        </div>
+        <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3 sm:p-4">
+          <p class="text-xs text-sky-200">Aplikasi SI</p>
+          <p id="login-stat-app" class="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-white">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Login Form Card -->
+    <div class="flex-1 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 sm:p-8">
+        <div class="mb-6 flex items-center justify-between gap-2">
+          <h2 class="text-xl font-bold text-[#0F172A]">Masuk ke Dashboard</h2>
+          <button type="button" onclick="closeLoginScreen()" class="text-xs font-semibold text-[#00529B] hover:underline whitespace-nowrap shrink-0">
+            &larr; Kembali ke Dashboard
+          </button>
+        </div>
+
+        <div id="login-error" hidden class="hidden mb-4 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 flex items-start gap-2">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+          <span id="login-error-text">Username atau password tidak sesuai.</span>
+        </div>
+
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Username</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="Masukkan username"
+              class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00529B]/25 focus:border-[#00529B]" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+                class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00529B]/25 focus:border-[#00529B]" />
+              <button type="button" onclick="toggleLoginPassword()" aria-label="Tampilkan password"
+                class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-login-submit" type="submit"
+            class="w-full rounded-lg bg-[#00529B] hover:bg-[#003B73] disabled:opacity-60 text-white font-semibold text-sm py-2.5 px-4 shadow-sm transition-colors flex items-center justify-center gap-2">
+            <span>Masuk ke Dashboard</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MAIN APP SHELL ======================== -->
+  <div id="app-shell" class="min-h-screen pt-1 flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 bg-slate-900/40 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-1 left-0 z-40 h-[calc(100vh-4px)] w-64 bg-white border-r border-[#E2E8F0] flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-[#00529B] flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect x="4" y="18" width="7" height="14" rx="2" fill="#FFFFFF" />
+                <rect x="14.5" y="10" width="7" height="22" rx="2" fill="#68B92E" />
+                <rect x="25" y="4" width="7" height="28" rx="2" fill="#F7941D" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[#003B73] tracking-tight truncate">INOVASI 36</div>
+              <div class="text-xs text-[#475569] truncate">BPS Provinsi Banten</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Tutup menu" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="p-3 space-y-1" aria-label="Navigasi Utama">
+          <p class="px-3 pt-1 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">Menu Utama</p>
+
+          <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')"
+            class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+              </svg>
+              <span class="truncate">Dashboard Analitik</span>
+            </span>
+          </button>
+
+          <button type="button" data-nav="catalog" onclick="navigateTo('catalog')"
+            class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 6h16M4 12h16M4 18h10"/>
+              </svg>
+              <span class="truncate">Katalog Inovasi</span>
+            </span>
+            <span id="nav-badge-count" class="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-slate-100 text-[#00529B]">-</span>
+          </button>
+
+          <div id="nav-admin-section" hidden class="hidden">
+            <p class="px-3 pt-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">Administrasi</p>
+
+            <button type="button" data-nav="users" onclick="navigateTo('users')"
+              class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="truncate">Manajemen Pengguna</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header Bar -->
+      <header class="sticky top-1 z-20 bg-white/95 backdrop-blur border-b border-[#E2E8F0] px-4 sm:px-5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Buka menu navigasi"
+              class="lg:hidden p-2 rounded-lg border border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h1 id="page-title" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">Dashboard Analitik Inovasi</h1>
+              <p id="page-subtitle" class="text-xs text-[#475569] truncate">Inventarisasi Inovasi BPS Provinsi Banten</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-login" type="button" onclick="openLoginScreen()"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#00529B] hover:bg-[#003B73] text-white px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+              <span>Masuk (Login)</span>
+            </button>
+
+            <button id="btn-add-innovation" type="button" hidden onclick="openFormModal()"
+              class="hidden inline-flex items-center gap-1.5 rounded-lg bg-[#00529B] hover:bg-[#003B73] text-white px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Tambah Inovasi</span>
+            </button>
+
+            <div id="header-user-bar" hidden class="hidden inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-slate-50 px-3 py-1.5 text-xs">
+              <span id="header-user-label" class="font-semibold text-[#0F172A]"></span>
+              <span class="text-slate-300">|</span>
+              <button type="button" onclick="openAccountModal()" class="text-[#00529B] font-semibold hover:underline">Pengaturan Akun</button>
+              <span class="text-slate-300">|</span>
+              <button type="button" onclick="logoutUser()" class="text-red-600 font-semibold hover:underline">Keluar</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-3 sm:p-4 max-w-[1440px] w-full mx-auto flex flex-col">
+
+        <!-- ==================== VIEW 1: DASHBOARD ANALITIK ==================== -->
+        <section id="view-dashboard" class="flex-1 flex flex-col gap-3">
+          <div id="cross-filter-banner" hidden class="hidden rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-[#003B73]">
+              <svg class="w-4 h-4 shrink-0 text-[#00529B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span>Filter grafik aktif: <strong id="cross-filter-label" class="font-semibold"></strong></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openFilteredCatalog()" class="inline-flex items-center gap-1 rounded-lg bg-[#00529B] hover:bg-[#003B73] text-white px-2.5 py-1 text-xs font-semibold transition-colors">
+                Lihat di Katalog &rarr;
+              </button>
+              <button type="button" onclick="clearChartFilter()" class="text-xs font-semibold text-[#00529B] hover:underline">
+                Reset Filter
+              </button>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 (Compact 1-page viewport fit) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E2E8F0] p-3.5 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-sm font-bold text-[#0F172A]">Sebaran Inovasi per Satuan Kerja</h2>
+                  <p class="text-xs text-[#475569]">Klik batang untuk memfilter berdasarkan Satker</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="inline-flex items-center gap-1.5 text-[#475569]">
+                    <span class="w-2.5 h-2.5 rounded-xs bg-[#00529B]"></span> Aplikasi/SI
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-[#475569]">
+                    <span class="w-2.5 h-2.5 rounded-xs bg-[#F7941D]"></span> Non-Aplikasi
+                  </span>
+                </div>
+              </div>
+              <div id="chart-satker" class="w-full overflow-x-auto">
+                <div class="h-52 rounded-xl bg-slate-100 animate-pulse"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] p-3.5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-[#0F172A]">Proporsi Kategori Inovasi</h2>
+                <p class="text-xs text-[#475569]">Klik segmen donat atau legenda untuk filter</p>
+              </div>
+              <div id="chart-kategori" class="my-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <div class="w-36 h-36 rounded-full bg-slate-100 animate-pulse"></div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-[#475569] flex items-center justify-between">
+                <span>Dominasi inovasi digital (Aplikasi/SI)</span>
+                <span id="kategori-ratio-note" class="font-bold text-[#00529B] tabular-nums">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 (Compact 1-page viewport fit) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E2E8F0] p-3.5 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h2 class="text-sm font-bold text-[#0F172A]">Tren Mulai Pemberlakuan Inovasi (Jan–Des)</h2>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#15803D] text-xs font-semibold">Klik bulan untuk filter</span>
+              </div>
+              <div id="chart-bulan" class="w-full overflow-x-auto">
+                <div class="h-40 rounded-xl bg-slate-100 animate-pulse"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] p-3.5 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div>
+                  <h2 class="text-sm font-bold text-[#0F172A]">Sorotan Daftar Inovasi</h2>
+                  <p id="spotlight-subtitle" class="text-xs text-[#475569]">Memuat daftar inovasi...</p>
+                </div>
+                <button type="button" onclick="openFilteredCatalog()" class="text-xs font-semibold text-[#00529B] hover:underline whitespace-nowrap">
+                  Lihat Semua &rarr;
+                </button>
+              </div>
+              <div id="dashboard-spotlight" class="divide-y divide-slate-100 flex-1 flex flex-col justify-center">
+                <div class="py-3 space-y-2">
+                  <div class="h-10 rounded-lg bg-slate-100 animate-pulse"></div>
+                  <div class="h-10 rounded-lg bg-slate-100 animate-pulse"></div>
+                  <div class="h-10 rounded-lg bg-slate-100 animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: KATALOG & CRUD INOVASI ==================== -->
+        <section id="view-catalog" hidden class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="relative flex-1 min-w-[220px]">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="catalog-search" type="text" oninput="handleCatalogFilterChange()" placeholder="Cari nama inovasi, deskripsi, pembuat, satker, atau target pengguna..."
+                  class="w-full rounded-xl border border-[#CBD5E1] bg-slate-50 focus:bg-white pl-10 pr-4 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00529B]/20 focus:border-[#00529B]" />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleMobileFilters()" class="sm:hidden inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  Filter
+                </button>
+
+                <div class="inline-flex rounded-xl border border-[#E2E8F0] bg-slate-100 p-0.5">
+                  <button type="button" id="btn-mode-table" onclick="setCatalogMode('table')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Tabel</button>
+                  <button type="button" id="btn-mode-cards" onclick="setCatalogMode('cards')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Kartu</button>
+                </div>
+
+                <button type="button" onclick="exportFilteredExcel()"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 text-xs font-semibold text-[#15803D] transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/></svg>
+                  <span>Ekspor Excel</span>
+                </button>
+
+                <button type="button" onclick="exportFilteredCSV()"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F172A] transition-colors">
+                  <svg class="w-4 h-4 text-[#00529B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="catalog-filters-wrap" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100">
+              <select id="filter-satker" onchange="handleCatalogFilterChange()" aria-label="Filter Satker"
+                class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#00529B]">
+                <option value="">Semua Satker (9)</option>
+              </select>
+
+              <select id="filter-kategori" onchange="handleCatalogFilterChange()" aria-label="Filter Kategori"
+                class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#00529B]">
+                <option value="">Semua Kategori</option>
+                <option value="Aplikasi/Sistem Informasi">Aplikasi/Sistem Informasi</option>
+                <option value="Non-Aplikasi/Sistem Informasi">Non-Aplikasi/Sistem Informasi</option>
+              </select>
+
+              <select id="filter-bulan" onchange="handleCatalogFilterChange()" aria-label="Filter Bulan"
+                class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#00529B]">
+                <option value="">Semua Bulan Mulai</option>
+              </select>
+
+              <select id="filter-kelengkapan" onchange="handleCatalogFilterChange()" aria-label="Filter Kelengkapan"
+                class="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#00529B]">
+                <option value="">Semua Kelengkapan</option>
+                <option value="has_url">Memiliki Link URL</option>
+                <option value="has_doc">Memiliki Buku Pedoman</option>
+                <option value="no_doc">Belum Ada Buku Pedoman</option>
+              </select>
+
+              <button type="button" onclick="resetCatalogFilters()"
+                class="rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-semibold text-[#475569] transition-colors">
+                Reset Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#475569]">
+            <span>Menampilkan <strong id="catalog-showing-count" class="text-[#0F172A]">0</strong> dari <strong id="catalog-total-count" class="text-[#0F172A]">0</strong> inovasi</span>
+            <span id="role-permission-hint" class="text-xs text-[#475569]"></span>
+          </div>
+
+          <div id="catalog-table-wrap" class="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[920px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                    <th class="py-3.5 px-4 w-16">
+                      <button type="button" onclick="toggleCatalogSort('id')" class="inline-flex items-center gap-1 hover:text-[#00529B] uppercase">
+                        <span>ID</span><span id="sort-ind-id" class="text-slate-400">↑</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4 w-44">
+                      <button type="button" onclick="toggleCatalogSort('nama_satker')" class="inline-flex items-center gap-1 hover:text-[#00529B] uppercase">
+                        <span>Satker</span><span id="sort-ind-nama_satker" class="text-slate-400">↕</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4">
+                      <button type="button" onclick="toggleCatalogSort('nama_inovasi')" class="inline-flex items-center gap-1 hover:text-[#00529B] uppercase">
+                        <span>Nama Inovasi &amp; Kategori</span><span id="sort-ind-nama_inovasi" class="text-slate-400">↕</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4 w-52">Pembuat &amp; Target</th>
+                    <th class="py-3.5 px-4 w-28">
+                      <button type="button" onclick="toggleCatalogSort('waktu_mulai_pemberlakuan')" class="inline-flex items-center gap-1 hover:text-[#00529B] uppercase">
+                        <span>Bulan</span><span id="sort-ind-waktu_mulai_pemberlakuan" class="text-slate-400">↕</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4 w-52">Tautan &amp; Pedoman</th>
+                    <th class="py-3.5 px-4 w-36 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="catalog-cards-wrap" hidden class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <!-- Pagination Bar -->
+          <div id="catalog-pagination" class="bg-white rounded-2xl border border-[#E2E8F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2 text-[#475569]">
+              <span>Baris per halaman:</span>
+              <select id="catalog-page-size" onchange="handlePageSizeChange(this.value)" aria-label="Jumlah baris per halaman"
+                class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#00529B]">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="all">Semua</option>
+              </select>
+              <span id="catalog-page-range" class="hidden sm:inline text-[#475569]"></span>
+            </div>
+            <div id="catalog-page-buttons" class="flex items-center gap-1"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: MANAJEMEN PENGGUNA ==================== -->
+        <section id="view-users" hidden class="hidden space-y-4">
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-[#00529B] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm sm:text-base font-bold text-[#0F172A]">Daftar Akun Satuan Kerja</h2>
+                  <span id="users-total-badge" class="px-2 py-0.5 rounded-full bg-sky-50 text-[#00529B] text-xs font-semibold tabular-nums">0 akun</span>
+                </div>
+                <p class="text-xs text-[#475569] mt-0.5">
+                  <strong>Admin Provinsi</strong> mengelola seluruh 9 satker; <strong>Admin Kabupaten/Kota</strong> mengelola inovasi sesuai satuan kerjanya.
+                </p>
+              </div>
+            </div>
+            <button id="btn-add-user" type="button" onclick="openUserModal()"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#00529B] hover:bg-[#003B73] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Tambah Pengguna
+            </button>
+          </div>
+
+          <div id="user-readonly-notice" hidden class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
+            Akses terkunci. Halaman manajemen pengguna hanya tersedia untuk <strong>Admin Provinsi</strong>.
+          </div>
+
+          <div id="users-table-card" class="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-slate-50/90 border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                    <th class="py-3.5 px-5 w-14 text-center">#</th>
+                    <th class="py-3.5 px-5">Username</th>
+                    <th class="py-3.5 px-5">Satuan Kerja</th>
+                    <th class="py-3.5 px-5 w-44 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Institutional Footer -->
+      <footer class="border-t border-[#E2E8F0] bg-white/80 px-4 sm:px-5 py-2 text-xs text-[#475569]">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>&copy; 2026 Badan Pusat Statistik Provinsi Banten</span>
+          <span>Sistem Inventarisasi Inovasi BPS se-Banten</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ======================== DETAIL DRAWER MODAL ======================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+    <div class="fixed inset-y-0 right-0 max-w-2xl w-full bg-white shadow-2xl border-l border-[#E2E8F0] flex flex-col">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-3 bg-slate-50/70">
+        <div class="min-w-0">
+          <div id="detail-badges" class="flex flex-wrap items-center gap-2 mb-1.5"></div>
+          <h3 id="detail-title" class="text-lg font-bold text-[#0F172A] leading-snug"></h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" aria-label="Tutup detail" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detail-body" class="flex-1 overflow-y-auto p-5 space-y-5 text-sm"></div>
+      <div id="detail-footer" class="px-5 py-3.5 border-t border-[#E2E8F0] bg-slate-50 flex flex-wrap items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ======================== CREATE / EDIT INNOVATION MODAL ======================== -->
+  <div id="form-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div onclick="closeFormModal()" class="fixed inset-0 bg-slate-900/45"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl w-full max-w-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#E2E8F0] bg-slate-50 flex items-center justify-between">
+          <div>
+            <h3 id="form-modal-title" class="text-base font-bold text-[#0F172A]">Tambah Inovasi Baru</h3>
+            <p class="text-xs text-[#475569]">Lengkapi informasi inovasi BPS Kabupaten/Kota</p>
+          </div>
+          <button type="button" onclick="closeFormModal()" aria-label="Tutup form" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="innovation-form" onsubmit="handleInnovationSubmit(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+          <input type="hidden" id="form-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="form-satker" class="block text-xs font-semibold text-[#0F172A] mb-1">Nama Satker <span class="text-red-500">*</span></label>
+              <select id="form-satker" required class="w-full rounded-lg border border-[#CBD5E1] disabled:bg-slate-100 disabled:text-slate-600 px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]"></select>
+              <p id="form-satker-lock-note" hidden class="hidden mt-1 text-xs text-[#00529B]">Terkunci sesuai satuan kerja Anda.</p>
+            </div>
+            <div>
+              <label for="form-bulan" class="block text-xs font-semibold text-[#0F172A] mb-1">Waktu Mulai Pemberlakuan <span class="text-red-500">*</span></label>
+              <select id="form-bulan" required class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]"></select>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-semibold text-[#0F172A] mb-1.5">Kategori Inovasi <span class="text-red-500">*</span></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center gap-2.5 rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="kategori" value="Aplikasi/Sistem Informasi" checked class="accent-[#00529B]" />
+                <span class="text-sm font-medium text-[#0F172A]">Aplikasi/Sistem Informasi</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="kategori" value="Non-Aplikasi/Sistem Informasi" class="accent-[#F7941D]" />
+                <span class="text-sm font-medium text-[#0F172A]">Non-Aplikasi/Sistem Informasi</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="form-nama" class="block text-xs font-semibold text-[#0F172A] mb-1">Nama Inovasi <span class="text-red-500">*</span></label>
+            <input id="form-nama" type="text" required maxlength="255" placeholder="Contoh: Dashboard Monitoring SE"
+              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+          </div>
+
+          <div>
+            <label for="form-deskripsi" class="block text-xs font-semibold text-[#0F172A] mb-1">Deskripsi Inovasi <span class="text-red-500">*</span></label>
+            <textarea id="form-deskripsi" rows="4" required placeholder="Jelaskan latar belakang, fitur utama, dan cara kerja inovasi..."
+              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]"></textarea>
+          </div>
+
+          <div>
+            <label for="form-manfaat" class="block text-xs font-semibold text-[#0F172A] mb-1">Manfaat / Tujuan Inovasi <span class="text-red-500">*</span></label>
+            <textarea id="form-manfaat" rows="3" required placeholder="Jelaskan dampak dan tujuan pelaksanaan inovasi..."
+              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="form-pembuat" class="block text-xs font-semibold text-[#0F172A] mb-1">Pembuat Inovasi <span class="text-red-500">*</span></label>
+              <input id="form-pembuat" type="text" required maxlength="255" placeholder="Pisahkan dengan titik koma (;)"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+            <div>
+              <label for="form-target" class="block text-xs font-semibold text-[#0F172A] mb-1">Target Pengguna <span class="text-red-500">*</span></label>
+              <input id="form-target" type="text" required maxlength="255" placeholder="Contoh: Pegawai; Mitra Statistik"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="form-url" class="block text-xs font-semibold text-[#0F172A] mb-1">Link URL Inovasi</label>
+              <input id="form-url" type="text" maxlength="500" placeholder="https://... (opsional)"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+            <div>
+              <label for="form-pedoman" class="block text-xs font-semibold text-[#0F172A] mb-1">Link Buku Pedoman</label>
+              <input id="form-pedoman" type="text" maxlength="500" placeholder="https://drive.google.com/... (opsional)"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
+            <button type="button" onclick="closeFormModal()" class="rounded-lg border border-[#CBD5E1] bg-white hover:bg-slate-50 px-4 py-2 text-xs font-semibold text-[#475569]">Batal</button>
+            <button id="btn-save-innovation" type="submit" class="rounded-lg bg-[#00529B] hover:bg-[#003B73] disabled:opacity-60 text-white px-5 py-2 text-xs font-semibold shadow-sm">Simpan Inovasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== DELETE CONFIRMATION MODAL ======================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div onclick="closeDeleteModal()" class="fixed inset-0 bg-slate-900/45"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl w-full max-w-md p-6">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#0F172A]">Hapus Data Inovasi?</h3>
+            <p class="mt-1.5 text-xs text-[#475569] leading-relaxed">
+              Anda akan menghapus <strong id="delete-target-name" class="text-[#0F172A]"></strong> secara permanen dari database.
+            </p>
+          </div>
+        </div>
+        <div class="mt-6 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeDeleteModal()" class="rounded-lg border border-[#CBD5E1] bg-white hover:bg-slate-50 px-4 py-2 text-xs font-semibold text-[#475569]">Batal</button>
+          <button id="btn-confirm-delete" type="button" onclick="confirmDeleteInnovation()" class="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== USER CREATE/EDIT MODAL ======================== -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div onclick="closeUserModal()" class="fixed inset-0 bg-slate-900/45"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#E2E8F0] bg-slate-50 flex items-center justify-between">
+          <h3 id="user-modal-title" class="text-base font-bold text-[#0F172A]">Tambah Pengguna</h3>
+          <button type="button" onclick="closeUserModal()" aria-label="Tutup" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="user-form" onsubmit="handleUserSubmit(event)" class="p-5 space-y-4">
+          <input type="hidden" id="user-form-original" />
+          <div>
+            <label for="user-form-name" class="block text-xs font-semibold text-[#0F172A] mb-1">Username <span class="text-red-500">*</span></label>
+            <input id="user-form-name" type="text" required maxlength="50" placeholder="Contoh: admin3602"
+              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+          </div>
+          <div>
+            <label for="user-form-pass" class="block text-xs font-semibold text-[#0F172A] mb-1">
+              Password <span id="user-pass-req" class="text-red-500">*</span>
+            </label>
+            <input id="user-form-pass" type="password" maxlength="100" placeholder="Minimal 4 karakter"
+              class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            <p id="user-pass-hint" hidden class="hidden mt-1 text-xs text-[#475569]">Kosongkan jika tidak mengubah password.</p>
+          </div>
+          <div>
+            <label for="user-form-role" class="block text-xs font-semibold text-[#0F172A] mb-1">Role <span class="text-red-500">*</span></label>
+            <select id="user-form-role" required onchange="toggleUserSatkerField()" class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]">
+              <option value="Admin Provinsi">Admin Provinsi</option>
+              <option value="Admin Kabupaten/Kota">Admin Kabupaten/Kota</option>
+            </select>
+          </div>
+          <div id="user-satker-wrap" hidden class="hidden">
+            <label for="user-form-satker" class="block text-xs font-semibold text-[#0F172A] mb-1">Satuan Kerja <span class="text-red-500">*</span></label>
+            <select id="user-form-satker" class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]"></select>
+            <p class="mt-1 text-xs text-[#475569]">Admin Kabupaten/Kota hanya dapat menambah, mengedit, dan menghapus inovasi satker ini.</p>
+          </div>
+          <div class="pt-3 border-t border-[#E2E8F0] flex justify-end gap-2">
+            <button type="button" onclick="closeUserModal()" class="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569]">Batal</button>
+            <button id="btn-save-user" type="submit" class="rounded-lg bg-[#00529B] hover:bg-[#003B73] disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold">Simpan Akun</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== DELETE USER WARNING MODAL ======================== -->
+  <div id="delete-user-modal" hidden class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div onclick="closeDeleteUserModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white rounded-2xl border border-red-200 shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-[#F7941D] via-red-500 to-red-600"></div>
+        <div class="p-6">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-full bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-base font-bold text-[#0F172A]">Konfirmasi Hapus Akun</h3>
+              <p class="mt-1 text-xs text-[#475569] leading-relaxed">
+                Apakah Anda yakin ingin menghapus akun berikut secara permanen?
+              </p>
+              <div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs space-y-0.5">
+                <div><span class="text-amber-800">Username:</span> <strong id="delete-user-target-name" class="font-mono text-[#0F172A]">-</strong></div>
+                <div><span class="text-amber-800">Satuan Kerja:</span> <strong id="delete-user-target-satker" class="text-[#0F172A]">-</strong></div>
+              </div>
+              <p class="mt-2.5 text-xs text-red-600 font-medium">
+                Peringatan: Tindakan ini tidak dapat dibatalkan dan akun tidak akan bisa login kembali.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 flex items-center justify-end gap-2">
+            <button type="button" onclick="closeDeleteUserModal()" class="rounded-lg border border-[#CBD5E1] bg-white hover:bg-slate-50 px-4 py-2 text-xs font-semibold text-[#475569]">Batal</button>
+            <button id="btn-confirm-delete-user" type="button" onclick="confirmDeleteUserAccount()" class="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold shadow-sm">Ya, Hapus Akun</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== ACCOUNT SETTINGS / CHANGE PASSWORD MODAL ======================== -->
+  <div id="account-modal" hidden class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div onclick="closeAccountModal()" class="fixed inset-0 bg-slate-900/45"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#E2E8F0] bg-slate-50 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-[#0F172A]">Pengaturan Akun</h3>
+            <p class="text-xs text-[#475569]">Informasi akun &amp; ubah password login</p>
+          </div>
+          <button type="button" onclick="closeAccountModal()" aria-label="Tutup" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="rounded-xl bg-slate-50 border border-[#E2E8F0] p-3.5 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-[#475569] block">Username</span>
+              <strong id="account-info-user" class="text-[#0F172A] font-mono">-</strong>
+            </div>
+            <div>
+              <span class="text-[#475569] block">Role</span>
+              <strong id="account-info-role" class="text-[#00529B]">-</strong>
+            </div>
+            <div class="col-span-2 pt-1 border-t border-slate-200">
+              <span class="text-[#475569] block">Cakupan Wilayah</span>
+              <strong id="account-info-satker" class="text-[#0F172A]">-</strong>
+            </div>
+          </div>
+
+          <div id="account-pass-error" hidden class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700"></div>
+
+          <form id="account-password-form" onsubmit="handleChangePasswordSubmit(event)" class="space-y-3.5">
+            <div>
+              <label for="account-current-pass" class="block text-xs font-semibold text-[#0F172A] mb-1">Password Saat Ini <span class="text-red-500">*</span></label>
+              <input id="account-current-pass" type="password" required autocomplete="current-password" placeholder="Masukkan password saat ini"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+            <div>
+              <label for="account-new-pass" class="block text-xs font-semibold text-[#0F172A] mb-1">Password Baru <span class="text-red-500">*</span></label>
+              <input id="account-new-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+            <div>
+              <label for="account-confirm-pass" class="block text-xs font-semibold text-[#0F172A] mb-1">Konfirmasi Password Baru <span class="text-red-500">*</span></label>
+              <input id="account-confirm-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Ulangi password baru"
+                class="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:border-[#00529B]" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs text-[#475569] cursor-pointer select-none">
+              <input id="account-show-pass" type="checkbox" onchange="toggleAccountPasswords(this.checked)" class="accent-[#00529B]" />
+              <span>Tampilkan password</span>
+            </label>
+
+            <div class="pt-3 border-t border-[#E2E8F0] flex justify-end gap-2">
+              <button type="button" onclick="closeAccountModal()" class="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569]">Batal</button>
+              <button id="btn-change-password" type="submit" class="rounded-lg bg-[#00529B] hover:bg-[#003B73] disabled:opacity-60 text-white px-4 py-2 text-xs font-semibold">Simpan Password Baru</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
